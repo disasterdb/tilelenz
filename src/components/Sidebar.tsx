@@ -1,5 +1,5 @@
 import React from 'react';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Github, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import type {
   ArchiveInfo,
   InspectedTileResult,
@@ -183,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Quiet brand attribution footer */}
-      <footer className="shrink-0 h-9 px-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+      <footer className="shrink-0 h-9 px-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
         <span className="truncate">
           By{' '}
           <a
@@ -195,14 +195,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
             @disaster_db
           </a>
         </span>
-        <a
-          href="https://disasterdb.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-mono text-[11px] text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap shrink-0"
-        >
-          disasterdb.com
-        </a>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <a
+            href="https://disasterdb.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-[11px] text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap"
+          >
+            disasterdb.com
+          </a>
+          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+            ·
+          </span>
+          <a
+            href="https://github.com/disasterdb/tilelens"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View Tilelens source on GitHub"
+            title="GitHub repository"
+            className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap"
+          >
+            <Github className="w-3.5 h-3.5" />
+            <span>GitHub</span>
+          </a>
+        </div>
       </footer>
     </aside>
   );

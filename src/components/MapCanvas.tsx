@@ -243,7 +243,7 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
         new AttributionControl({
           compact: true,
           customAttribution:
-            'Tilelens by <a href="https://disasterdb.com" target="_blank" rel="noopener noreferrer">@disaster_db · disasterdb.com</a>',
+            'Tilelens by <a href="https://disasterdb.com" target="_blank" rel="noopener noreferrer">@disaster_db · disasterdb.com</a> · <a href="https://github.com/disasterdb/tilelens" target="_blank" rel="noopener noreferrer">GitHub</a>',
         }),
         'bottom-right'
       );

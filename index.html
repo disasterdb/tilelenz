@@ -3,19 +3,104 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tilelens by @disaster_db — PMTiles Viewer &amp; Inspector</title>
-    <meta name="description" content="PMTiles archive viewer, tile X-Ray inspector, range-request profiler, and side-by-side map comparison tool by @disaster_db on disasterdb.com." />
-    <meta property="og:title" content="Tilelens by @disaster_db — PMTiles Viewer &amp; Inspector" />
-    <meta property="og:description" content="PMTiles archive viewer, tile X-Ray inspector, range-request profiler, and side-by-side map comparison tool by @disaster_db on disasterdb.com." />
+    <title>Tilelens — PMTiles Viewer &amp; Map Layer Inspector</title>
+    <meta
+      name="description"
+      content="Inspect PMTiles, vector tiles, and map layers in your browser with Tilelens by @disaster_db. View MVT geometry, byte ranges, and metadata."
+    />
+    <meta
+      name="keywords"
+      content="PMTiles viewer, vector tiles viewer, map tile inspector, map layer inspector, MVT inspector, MapLibre GL, TileJSON metadata, Protomaps viewer, raster tile viewer, range request profiler, GIS tools"
+    />
+    <meta name="author" content="@disaster_db (disasterdb.com)" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="canonical" href="https://tilelens.disasterdb.com/" />
+
+    <!-- OpenGraph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tilelens" />
+    <meta property="og:url" content="https://tilelens.disasterdb.com/" />
+    <meta property="og:title" content="Tilelens — PMTiles Viewer &amp; Map Layer Inspector" />
+    <meta
+      property="og:description"
+      content="Inspect PMTiles, vector tiles, and map layers in your browser with Tilelens by @disaster_db. View MVT geometry, byte ranges, and metadata."
+    />
+
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@disaster_db" />
+    <meta name="twitter:creator" content="@disaster_db" />
+    <meta name="twitter:title" content="Tilelens — PMTiles Viewer &amp; Map Layer Inspector" />
+    <meta
+      name="twitter:description"
+      content="Inspect PMTiles, vector tiles, and map layers in your browser with Tilelens by @disaster_db. View MVT geometry, byte ranges, and metadata."
+    />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Tilelens",
+        "alternateName": "Tilelens PMTiles Viewer & Map Layer Inspector",
+        "url": "https://tilelens.disasterdb.com/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "browserRequirements": "Requires JavaScript and WebGL2.",
+        "description": "Inspect PMTiles archives, vector tiles, raster tiles, and map layers directly in your browser. Decode MVT geometry, profile HTTP byte-range requests, explore TileJSON metadata, and compare maps side by side.",
+        "keywords": "PMTiles viewer, vector tiles, map tile inspector, map layer inspector, MVT decoder, TileJSON, MapLibre GL",
+        "featureList": [
+          "PMTiles v3 remote URL and local drag-and-drop archive viewer",
+          "Interactive map layer inspector with custom colors, visibility, and solo mode",
+          "Vector tile (MVT) SVG wireframe X-Ray decoder and feature count breakdown",
+          "Live HTTP byte-range request profiler and binary archive layout map",
+          "Side-by-side synchronized map comparison swipe curtain",
+          "Searchable TileJSON metadata and GeoJSON feature export",
+          "Copy-ready MapLibre GL, Leaflet, OpenLayers, and pmtiles CLI snippets"
+        ],
+        "author": {
+          "@type": "Organization",
+          "name": "Disaster DB",
+          "alternateName": "@disaster_db",
+          "url": "https://disasterdb.com",
+          "sameAs": [
+            "https://x.com/disaster_db",
+            "https://github.com/disasterdb/tilelens"
+          ]
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-blue-600/20 selection:text-blue-700 dark:selection:text-blue-300">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:640px;margin:48px auto;padding:0 16px;font-family:system-ui,sans-serif;line-height:1.6;">
+        <h1>Tilelens — PMTiles Viewer &amp; Map Layer Inspector</h1>
+        <p>
+          Open and inspect remote or local PMTiles archives, vector tiles (MVT), raster tiles, and
+          TileJSON metadata right in your browser. Explore map layers, decode individual tile
+          wireframes, profile HTTP byte-range requests, and compare two archives side by side.
+        </p>
+        <p>
+          Built by <a href="https://x.com/disaster_db">@disaster_db</a> on
+          <a href="https://disasterdb.com">disasterdb.com</a>.
+          Source code on <a href="https://github.com/disasterdb/tilelens">GitHub</a>.
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
