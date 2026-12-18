@@ -1,0 +1,6 @@
+{
+  "name": "Tilelens",
+  "description": "PMTiles archive viewer, tile X-Ray inspector, range-request profiler, and side-by-side map comparison tool by @disaster_db on disasterdb.com.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
