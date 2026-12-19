@@ -27,6 +27,24 @@ export default defineConfig(() => {
           }
         },
       },
+      // MapLibre GL v6 loads its web worker from ./maplibre-gl-worker.mjs
+      // next to the bundled JS (assets/). Vite does not emit that file, so copy
+      // it (and the shared chunk) into dist/assets on production builds.
+      {
+        name: 'copy-maplibre-worker',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distAssets = path.resolve(__dirname, 'dist/assets');
+          const maplibreDist = path.resolve(__dirname, 'node_modules/maplibre-gl/dist');
+          fs.mkdirSync(distAssets, {recursive: true});
+          for (const file of ['maplibre-gl-worker.mjs', 'maplibre-gl-shared.mjs']) {
+            fs.copyFileSync(path.join(maplibreDist, file), path.join(distAssets, file));
+          }
+        },
+      },
     ],
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
