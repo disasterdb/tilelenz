@@ -1,52 +1,24 @@
 import type { LayerSpecification, SourceSpecification, StyleSpecification } from 'maplibre-gl';
 import type { ArchiveInfo, BasemapId } from '../types/pmtiles';
 import { isRasterTileType } from './pmtilesService';
+import { getDisasterDbBasemap } from './disasterdbBasemaps';
 
 export const BASEMAP_OPTIONS: Array<{
   id: BasemapId;
   label: string;
   description: string;
 }> = [
+  { id: 'ddb-light', label: 'Light', description: 'DisasterDB Light' },
+  { id: 'ddb-dark', label: 'Dark', description: 'DisasterDB Dark' },
+  { id: 'ddb-streets', label: 'Streets', description: 'DisasterDB Streets' },
+  { id: 'ddb-topo', label: 'Topo', description: 'DisasterDB Topo' },
+  { id: 'ddb-satellite', label: 'Satellite', description: 'Sentinel-2 + roads' },
   { id: 'none', label: 'None', description: 'Archive only' },
-  { id: 'positron', label: 'Light', description: 'CARTO Positron' },
-  { id: 'dark-matter', label: 'Dark', description: 'CARTO Dark Matter' },
-  { id: 'osm', label: 'OSM', description: 'OpenStreetMap' },
 ];
 
-export function getBasemapSource(basemap: BasemapId): SourceSpecification | null {
-  switch (basemap) {
-    case 'positron':
-      return {
-        type: 'raster',
-        tiles: [
-          'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-          'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-          'https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-        ],
-        tileSize: 256,
-        attribution: '© OpenStreetMap · © CARTO',
-      };
-    case 'dark-matter':
-      return {
-        type: 'raster',
-        tiles: [
-          'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-          'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-          'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-        ],
-        tileSize: 256,
-        attribution: '© OpenStreetMap · © CARTO',
-      };
-    case 'osm':
-      return {
-        type: 'raster',
-        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-        tileSize: 256,
-        attribution: '© OpenStreetMap contributors',
-      };
-    default:
-      return null;
-  }
+/** Basemap shown when the compare pane has no archive of its own. */
+export function themeDefaultBasemap(darkMode: boolean): BasemapId {
+  return darkMode ? 'ddb-dark' : 'ddb-light';
 }
 
 export interface BuildStyleOptions {
@@ -81,18 +53,13 @@ export function buildMapStyle(options: BuildStyleOptions): StyleSpecification {
     },
   ];
 
-  // Optional basemap underlay
-  const basemapSource = getBasemapSource(basemap);
-  if (basemapSource) {
-    sources['underlay-basemap'] = basemapSource;
-    layers.push({
-      id: 'underlay-basemap-layer',
-      type: 'raster',
-      source: 'underlay-basemap',
-      paint: {
-        'raster-opacity': basemap === 'none' ? 0 : 0.92,
-      },
-    });
+  // DisasterDB WebGL basemap underlay (sources/layers prefixed ddb-)
+  const ddb = getDisasterDbBasemap(basemap);
+  let glyphs: string | undefined;
+  if (ddb) {
+    Object.assign(sources, ddb.sources);
+    layers.push(...ddb.layers);
+    glyphs = ddb.glyphs;
   }
 
   if (archive) {
@@ -356,6 +323,7 @@ export function buildMapStyle(options: BuildStyleOptions): StyleSpecification {
 
   return {
     version: 8,
+    ...(glyphs ? { glyphs } : {}),
     sources,
     layers,
   };

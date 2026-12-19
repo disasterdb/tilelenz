@@ -26,7 +26,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import type { ArchiveInfo, BasemapId, SelectedFeature } from '../types/pmtiles';
-import { BASEMAP_OPTIONS, buildMapStyle } from '../lib/styleBuilder';
+import { BASEMAP_OPTIONS, buildMapStyle, themeDefaultBasemap } from '../lib/styleBuilder';
 import {
   formatCoord,
   getArchiveBounds,
@@ -611,7 +611,7 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
         container: compareContainerRef.current,
         style: buildMapStyle({
           archive: compareArchive,
-          basemap: compareArchive ? basemap : darkMode ? 'dark-matter' : 'positron',
+          basemap: compareArchive ? basemap : themeDefaultBasemap(darkMode),
           darkMode,
           overlayOpacity,
           showBounds,
@@ -658,7 +658,7 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
       cMap.setStyle(
         buildMapStyle({
           archive: compareArchive,
-          basemap: basemap === 'none' && !compareArchive ? (darkMode ? 'dark-matter' : 'positron') : basemap,
+          basemap: basemap === 'none' && !compareArchive ? themeDefaultBasemap(darkMode) : basemap,
           darkMode,
           overlayOpacity,
           showBounds,
@@ -1071,17 +1071,17 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
 
         {/* Basemap & Opacity Popover */}
         {basemapPopoverOpen && (
-          <div className="absolute right-14 top-48 z-30 w-64 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-xl p-3.5">
+          <div className="absolute right-14 top-48 z-30 w-72 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-xl p-3.5">
             <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-2">
               Reference Basemap
             </div>
-            <div className="grid grid-cols-2 gap-1.5 mb-3">
+            <div className="grid grid-cols-3 gap-1.5 mb-3">
               {BASEMAP_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => onBasemapChange(opt.id)}
-                  className={`px-2.5 py-2 rounded-lg text-left border transition-colors cursor-pointer ${
+                  className={`px-2 py-2 rounded-lg text-left border transition-colors cursor-pointer ${
                     basemap === opt.id
                       ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300'
                       : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'

@@ -76,7 +76,7 @@ export default function App() {
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<InspectorTab>('overview');
-  const [basemap, setBasemap] = useState<BasemapId>('positron');
+  const [basemap, setBasemap] = useState<BasemapId>('ddb-light');
   const [overlayOpacity, setOverlayOpacity] = useState(0.95);
   const [showTileGrid, setShowTileGrid] = useState(false);
   const [showBounds, setShowBounds] = useState(true);
@@ -126,10 +126,10 @@ export default function App() {
     const root = document.documentElement;
     if (darkMode) {
       root.classList.add('dark');
-      setBasemap((prev) => (prev === 'positron' ? 'dark-matter' : prev));
+      setBasemap((prev) => (prev === 'ddb-light' ? 'ddb-dark' : prev));
     } else {
       root.classList.remove('dark');
-      setBasemap((prev) => (prev === 'dark-matter' ? 'positron' : prev));
+      setBasemap((prev) => (prev === 'ddb-dark' ? 'ddb-light' : prev));
     }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, darkMode ? 'dark' : 'light');
