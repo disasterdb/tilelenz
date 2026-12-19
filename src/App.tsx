@@ -105,6 +105,7 @@ export default function App() {
     x: number;
     y: number;
   } | null>(null);
+  const [currentZoom, setCurrentZoom] = useState<number>(initialHash.current.camera?.zoom ?? 12);
   const [toast, setToast] = useState<string | null>(null);
 
   const primaryPMTilesRef = useRef<PMTiles | null>(null);
@@ -232,6 +233,7 @@ export default function App() {
 
   // Update URL hash quietly when camera moves
   const handleCameraMove = useCallback((cam: { lng: number; lat: number; zoom: number }) => {
+    setCurrentZoom(cam.zoom);
     const url = activeUrlRef.current;
     if (!url) return;
     try {
@@ -401,6 +403,7 @@ export default function App() {
           open={sidebarOpen}
           activeTab={activeTab}
           archive={primaryArchive}
+          currentZoom={currentZoom}
           loading={loading}
           error={error}
           darkMode={darkMode}
@@ -411,6 +414,7 @@ export default function App() {
           onToggleOpen={() => setSidebarOpen((prev) => !prev)}
           onSelectTab={setActiveTab}
           onFitBounds={() => mapCanvasRef.current?.fitArchiveBounds()}
+          onZoomToLevel={(zoom) => mapCanvasRef.current?.zoomToLevel(zoom)}
           onRetry={() => {
             if (lastAttempt) loadArchive(lastAttempt);
           }}

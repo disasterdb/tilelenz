@@ -16,6 +16,7 @@ interface SidebarProps {
   open: boolean;
   activeTab: InspectorTab;
   archive: ArchiveInfo | null;
+  currentZoom: number;
   loading: boolean;
   error: { title: string; hint: string } | null;
   darkMode: boolean;
@@ -26,6 +27,7 @@ interface SidebarProps {
   onToggleOpen: () => void;
   onSelectTab: (tab: InspectorTab) => void;
   onFitBounds: () => void;
+  onZoomToLevel: (zoom: number) => void;
   onRetry: () => void;
   onLoadUrl: (url: string) => void;
   onToggleLayer: (layerId: string) => void;
@@ -53,6 +55,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   open,
   activeTab,
   archive,
+  currentZoom,
   loading,
   error,
   darkMode,
@@ -63,6 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleOpen,
   onSelectTab,
   onFitBounds,
+  onZoomToLevel,
   onRetry,
   onLoadUrl,
   onToggleLayer,
@@ -151,11 +155,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {activeTab === 'layers' && (
           <LayersTab
             archive={archive}
+            currentZoom={currentZoom}
             onToggleLayer={onToggleLayer}
             onSoloLayer={onSoloLayer}
             onChangeLayerColor={onChangeLayerColor}
             onSetAllVisibility={onSetAllVisibility}
             onResetColors={onResetColors}
+            onZoomToLevel={onZoomToLevel}
           />
         )}
         {activeTab === 'tiles' && (

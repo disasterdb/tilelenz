@@ -23,6 +23,7 @@ import {
   Copy,
   Upload,
   FolderOpen,
+  Loader2,
 } from 'lucide-react';
 import type { ArchiveInfo, BasemapId, SelectedFeature } from '../types/pmtiles';
 import { BASEMAP_OPTIONS, buildMapStyle } from '../lib/styleBuilder';
@@ -37,6 +38,7 @@ import {
 
 export interface MapCanvasHandle {
   fitArchiveBounds: () => void;
+  zoomToLevel: (zoom: number) => void;
   flyToCoords: (lng: number, lat: number, zoom?: number) => void;
   captureScreenshot: () => string | null;
   getCamera: () => { lng: number; lat: number; zoom: number; bearing: number; pitch: number } | null;
@@ -135,6 +137,8 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
     const [isDragOver, setIsDragOver] = useState(false);
     const [splitPercent, setSplitPercent] = useState(50);
     const [compareUrlInput, setCompareUrlInput] = useState('');
+    const [archiveTilesReady, setArchiveTilesReady] = useState(false);
+    const [isOutsideExtent, setIsOutsideExtent] = useState(false);
     const isSyncingRef = useRef(false);
 
     // Keep latest callbacks in refs to avoid tearing down map listeners
@@ -186,6 +190,27 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
       ref,
       () => ({
         fitArchiveBounds,
+        zoomToLevel: (zoom: number) => {
+          const map = mapRef.current;
+          const archive = primaryArchiveRef.current;
+          if (!map || !archive) return;
+          const h = archive.header;
+          const b = map.getBounds();
+          const intersects =
+            b.getEast() >= h.minLon &&
+            b.getWest() <= h.maxLon &&
+            b.getNorth() >= h.minLat &&
+            b.getSouth() <= h.maxLat;
+          if (intersects) {
+            map.flyTo({ zoom, duration: 550 });
+          } else {
+            map.flyTo({
+              center: [h.centerLon || (h.minLon + h.maxLon) / 2, h.centerLat || (h.minLat + h.maxLat) / 2],
+              zoom,
+              duration: 650,
+            });
+          }
+        },
         flyToCoords: (lng: number, lat: number, zoom?: number) => {
           mapRef.current?.flyTo({
             center: [lng, lat],
@@ -297,8 +322,44 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
         }
       });
 
+      const checkExtentOverlap = () => {
+        const archive = primaryArchiveRef.current;
+        if (!archive) {
+          setIsOutsideExtent(false);
+          return;
+        }
+        const h = archive.header;
+        const b = map.getBounds();
+        const outside =
+          b.getEast() < h.minLon ||
+          b.getWest() > h.maxLon ||
+          b.getNorth() < h.minLat ||
+          b.getSouth() > h.maxLat;
+        setIsOutsideExtent(outside);
+      };
+
+      map.on('sourcedata', (e: { sourceId?: string; isSourceLoaded?: boolean }) => {
+        if (e.sourceId === 'pmtiles-src' && e.isSourceLoaded) {
+          setArchiveTilesReady(true);
+        }
+      });
+
+      map.on('idle', () => {
+        if (map.getSource('pmtiles-src')) {
+          try {
+            if (map.isSourceLoaded('pmtiles-src')) {
+              setArchiveTilesReady(true);
+            }
+          } catch {
+            // ignore
+          }
+        }
+        checkExtentOverlap();
+      });
+
       map.on('moveend', () => {
         const c = map.getCenter();
+        checkExtentOverlap();
         onCameraMoveRef.current({ lng: c.lng, lat: c.lat, zoom: map.getZoom() });
       });
 
@@ -386,6 +447,7 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
 
       // Fit to archive bounds only when switching to a brand new archive (and no initial camera override on first load)
       if (primaryArchive && lastPrimaryKeyRef.current !== primaryArchive.key) {
+        setArchiveTilesReady(false);
         const isFirstLoad = lastPrimaryKeyRef.current === null;
         lastPrimaryKeyRef.current = primaryArchive.key;
         if (!isFirstLoad || !initialCamera) {
@@ -410,6 +472,33 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
         }
       }
     }, [primaryArchive, basemap, darkMode, overlayOpacity, showBounds, extrude3d, initialCamera]);
+
+    // Softly fade the extent preview fill once tiles finish rendering in-range; boost it before render or below minZoom
+    const isBelowMinZoom = primaryArchive
+      ? cursorInfo.zoom < primaryArchive.header.minZoom - 0.05
+      : false;
+
+    useEffect(() => {
+      const map = mapRef.current;
+      if (!map || !showBounds || !primaryArchive) return;
+      const updateFill = () => {
+        if (!map.isStyleLoaded() || !map.getLayer('archive-bounds-fill')) return;
+        const emphasize = !archiveTilesReady || isBelowMinZoom || isOutsideExtent;
+        map.setPaintProperty('archive-bounds-fill', 'fill-opacity', emphasize ? 0.14 : 0.02);
+        if (map.getLayer('archive-bounds-corners-line')) {
+          map.setPaintProperty(
+            'archive-bounds-corners-line',
+            'line-opacity',
+            emphasize ? 0.95 : 0.55
+          );
+        }
+      };
+      if (map.isStyleLoaded()) {
+        updateFill();
+      } else {
+        map.once('style.load', updateFill);
+      }
+    }, [archiveTilesReady, isBelowMinZoom, isOutsideExtent, showBounds, primaryArchive, basemap, darkMode]);
 
     // Sync tile boundary debug grid
     useEffect(() => {
@@ -784,6 +873,68 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, MapCanvasProps>(
             <span>Click any tile on the map to inspect bytes &amp; geometry</span>
           </div>
         )}
+
+        {/* Pre-render extent preview & zoom-range banner */}
+        {!tileInspectMode &&
+          !compareMode &&
+          primaryArchive &&
+          (isBelowMinZoom || isOutsideExtent || !archiveTilesReady) && (
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-md text-xs text-slate-800 dark:text-slate-100 flex items-center gap-2.5 whitespace-nowrap max-w-[calc(100%-6rem)]">
+              {isBelowMinZoom ? (
+                <>
+                  <span className="text-amber-700 dark:text-amber-400 font-medium">
+                    Tiles start at z{primaryArchive.header.minZoom}
+                  </span>
+                  <span className="text-slate-400 font-mono tabular-nums text-[11px] hidden sm:inline">
+                    now z{cursorInfo.zoom.toFixed(1)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = primaryArchive.header.minZoom;
+                      const h = primaryArchive.header;
+                      mapRef.current?.flyTo({
+                        center: [
+                          h.centerLon || (h.minLon + h.maxLon) / 2,
+                          h.centerLat || (h.minLat + h.maxLat) / 2,
+                        ],
+                        zoom: target,
+                        duration: 600,
+                      });
+                    }}
+                    className="h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium cursor-pointer whitespace-nowrap"
+                  >
+                    Zoom to z{primaryArchive.header.minZoom}
+                  </button>
+                </>
+              ) : isOutsideExtent ? (
+                <>
+                  <span className="font-medium">Outside archive extent</span>
+                  <button
+                    type="button"
+                    onClick={fitArchiveBounds}
+                    className="h-6 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium cursor-pointer whitespace-nowrap"
+                  >
+                    Fit extent
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600 dark:text-blue-400 shrink-0" />
+                  <span className="font-medium truncate">
+                    Extent shown · loading tiles
+                  </span>
+                  <button
+                    type="button"
+                    onClick={fitArchiveBounds}
+                    className="h-6 px-2 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-medium cursor-pointer whitespace-nowrap"
+                  >
+                    Fit
+                  </button>
+                </>
+              )}
+            </div>
+          )}
 
         {/* Right Floating Map Controls */}
         <div className="absolute right-3.5 top-3.5 z-20 flex flex-col gap-2">

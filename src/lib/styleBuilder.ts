@@ -252,13 +252,18 @@ export function buildMapStyle(options: BuildStyleOptions): StyleSpecification {
       }
     }
 
-    // Archive bounds rectangle overlay
+    // Archive bounds rectangle overlay (visible immediately from the 127-byte header)
     if (showBounds) {
       const h = archive.header;
       const west = Math.max(-180, Math.min(180, h.minLon));
       const east = Math.max(-180, Math.min(180, h.maxLon));
       const south = Math.max(-85, Math.min(85, h.minLat));
       const north = Math.max(-85, Math.min(85, h.maxLat));
+
+      const spanLon = Math.max(0.0001, east - west);
+      const spanLat = Math.max(0.0001, north - south);
+      const tickLon = spanLon * 0.14;
+      const tickLat = spanLat * 0.14;
 
       sources['archive-bounds'] = {
         type: 'geojson',
@@ -280,15 +285,70 @@ export function buildMapStyle(options: BuildStyleOptions): StyleSpecification {
         },
       };
 
+      sources['archive-bounds-corners'] = {
+        type: 'geojson',
+        data: {
+          type: 'Feature',
+          properties: {},
+          geometry: {
+            type: 'MultiLineString',
+            coordinates: [
+              [
+                [west, north - tickLat],
+                [west, north],
+                [west + tickLon, north],
+              ],
+              [
+                [east - tickLon, north],
+                [east, north],
+                [east, north - tickLat],
+              ],
+              [
+                [east, south + tickLat],
+                [east, south],
+                [east - tickLon, south],
+              ],
+              [
+                [west + tickLon, south],
+                [west, south],
+                [west, south + tickLat],
+              ],
+            ],
+          },
+        },
+      };
+
+      // Translucent fill shown prominently before tiles load / below minZoom, faded via setPaintProperty once rendered
+      layers.push({
+        id: 'archive-bounds-fill',
+        type: 'fill',
+        source: 'archive-bounds',
+        paint: {
+          'fill-color': darkMode ? '#3b82f6' : '#2563eb',
+          'fill-opacity': 0.12,
+        },
+      });
+
       layers.push({
         id: 'archive-bounds-line',
         type: 'line',
         source: 'archive-bounds',
         paint: {
           'line-color': darkMode ? '#60a5fa' : '#2563eb',
-          'line-width': 1.75,
+          'line-width': 1.5,
           'line-dasharray': [4, 3],
-          'line-opacity': 0.85,
+          'line-opacity': 0.8,
+        },
+      });
+
+      layers.push({
+        id: 'archive-bounds-corners-line',
+        type: 'line',
+        source: 'archive-bounds-corners',
+        paint: {
+          'line-color': darkMode ? '#93c5fd' : '#1d4ed8',
+          'line-width': 2.5,
+          'line-opacity': 0.95,
         },
       });
     }

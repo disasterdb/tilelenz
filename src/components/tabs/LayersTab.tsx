@@ -5,20 +5,24 @@ import { formatCount, isRasterTileType } from '../../lib/pmtilesService';
 
 interface LayersTabProps {
   archive: ArchiveInfo | null;
+  currentZoom: number;
   onToggleLayer: (layerId: string) => void;
   onSoloLayer: (layerId: string) => void;
   onChangeLayerColor: (layerId: string, color: string) => void;
   onSetAllVisibility: (visible: boolean) => void;
   onResetColors: () => void;
+  onZoomToLevel: (zoom: number) => void;
 }
 
 export const LayersTab: React.FC<LayersTabProps> = ({
   archive,
+  currentZoom,
   onToggleLayer,
   onSoloLayer,
   onChangeLayerColor,
   onSetAllVisibility,
   onResetColors,
+  onZoomToLevel,
 }) => {
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -183,8 +187,27 @@ export const LayersTab: React.FC<LayersTabProps> = ({
                           <span>{formatCount(layer.featureCount)}</span>
                         </>
                       )}
+                      {layer.minzoom !== undefined && currentZoom < layer.minzoom && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-amber-700 dark:text-amber-400 font-sans">
+                            below minzoom
+                          </span>
+                        </>
+                      )}
                     </div>
                   </button>
+
+                  {layer.minzoom !== undefined && currentZoom < layer.minzoom && (
+                    <button
+                      type="button"
+                      onClick={() => onZoomToLevel(layer.minzoom!)}
+                      title={`Zoom to z${layer.minzoom} to render ${layer.id}`}
+                      className="px-1.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[10px] font-mono font-medium cursor-pointer shrink-0 whitespace-nowrap"
+                    >
+                      z{layer.minzoom}
+                    </button>
+                  )}
 
                   {/* Solo & Visibility actions */}
                   <button

@@ -9,6 +9,7 @@ import {
   formatTileType,
   SAMPLE_ARCHIVES,
 } from '../../lib/pmtilesService';
+import { ExtentMiniMap } from '../ExtentMiniMap';
 
 interface OverviewTabProps {
   archive: ArchiveInfo | null;
@@ -336,6 +337,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             Fit Bounds
           </button>
         </div>
+        <ExtentMiniMap header={h} onFitBounds={onFitBounds} />
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
           <div>
             <div className="text-slate-500 dark:text-slate-400">Southwest</div>
