@@ -17,6 +17,13 @@
     <meta name="theme-color" content="#2563eb" />
     <link rel="canonical" href="https://tilelens.disasterdb.com/" />
 
+    <!-- Icons & Web Manifest -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
     <!-- OpenGraph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Tilelens" />
@@ -26,6 +33,9 @@
       property="og:description"
       content="Inspect PMTiles, vector tiles, and map layers in your browser with Tilelens by @disaster_db. View MVT geometry, byte ranges, and metadata."
     />
+    <meta property="og:image" content="https://tilelens.disasterdb.com/icon-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -36,6 +46,7 @@
       name="twitter:description"
       content="Inspect PMTiles, vector tiles, and map layers in your browser with Tilelens by @disaster_db. View MVT geometry, byte ranges, and metadata."
     />
+    <meta name="twitter:image" content="https://tilelens.disasterdb.com/icon-512.png" />
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -45,6 +56,7 @@
         "name": "Tilelens",
         "alternateName": "Tilelens PMTiles Viewer & Map Layer Inspector",
         "url": "https://tilelens.disasterdb.com/",
+        "image": "https://tilelens.disasterdb.com/icon-512.png",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "All",
         "browserRequirements": "Requires JavaScript and WebGL2.",
@@ -80,7 +92,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -88,7 +100,7 @@
     <div id="root"></div>
     <noscript>
       <main style="max-width:640px;margin:48px auto;padding:0 16px;font-family:system-ui,sans-serif;line-height:1.6;">
-        <h1>Tilelens — PMTiles Viewer &amp; Map Layer Inspector</h1>
+        <h1 style="font-family:'Lexend',system-ui,sans-serif;">Tilelens — PMTiles Viewer &amp; Map Layer Inspector</h1>
         <p>
           Open and inspect remote or local PMTiles archives, vector tiles (MVT), raster tiles, and
           TileJSON metadata right in your browser. Explore map layers, decode individual tile

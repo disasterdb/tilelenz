@@ -86,14 +86,21 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="relative z-40 h-14 w-full shrink-0 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 flex items-center justify-between gap-4">
-      {/* Zone 1: Single-element brand wordmark */}
+      {/* Zone 1: Brand icon + wordmark */}
       <div className="flex items-center shrink-0">
         <a
           href="#top"
           onClick={(e) => e.preventDefault()}
-          className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
+          className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
         >
-          Tilelens
+          <img
+            src="/icon-192.png"
+            alt="Tilelens"
+            width={28}
+            height={28}
+            className="w-7 h-7 rounded-[7px] object-cover border border-slate-200/80 dark:border-white/15 shrink-0"
+          />
+          <span className="font-display font-semibold tracking-tight">Tilelens</span>
         </a>
       </div>
 
