@@ -1,6 +1,12 @@
 import type { Header, TileType, Compression } from 'pmtiles';
 
-export type BasemapId = 'none' | 'positron' | 'dark-matter' | 'osm';
+export type BasemapId =
+  | 'none'
+  | 'ddb-light'
+  | 'ddb-dark'
+  | 'ddb-streets'
+  | 'ddb-topo'
+  | 'ddb-satellite';
 
 export type InspectorTab = 'overview' | 'layers' | 'tiles' | 'metadata' | 'export';
 
